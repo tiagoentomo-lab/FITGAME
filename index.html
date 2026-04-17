@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitGame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-1: #07111f;
+    --bg-2: #0c1d33;
+    --panel: rgba(7, 16, 29, 0.78);
+    --panel-border: rgba(123, 240, 255, 0.2);
+    --text: #e6f7ff;
+    --muted: #9cb7c7;
+    --accent: #44f6d1;
+    --accent-2: #39b3ff;
+    --danger: #ff5d73;
+    --warning: #ffcc4d;
+    --good: #79ff8c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Rajdhani", sans-serif;
+    background:
+        radial-gradient(circle at top, rgba(57, 179, 255, 0.18), transparent 35%),
+        linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    overflow-x: hidden;
+}
+
+body.danger-mode {
+    background:
+        radial-gradient(circle at top, rgba(255, 93, 115, 0.2), transparent 35%),
+        linear-gradient(180deg, #2b0a14, #120810 70%);
+}
+
+.app {
+    width: min(1080px, calc(100% - 24px));
+    margin: 0 auto;
+    padding: 24px 0 32px;
+}
+
+.hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 18px 20px;
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 45px rgba(0, 0, 0, 0.25);
+}
+
+.title-block h1 {
+    margin: 0;
+    font-family: "Orbitron", sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    letter-spacing: 0.08em;
+}
+
+.title-block p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.status-chip {
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(68, 246, 209, 0.12);
+    border: 1px solid rgba(68, 246, 209, 0.28);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    gap: 18px;
+}
+
+.panel {
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+.left-panel {
+    padding: 16px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.metric {
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.metric span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.7rem;
+    font-family: "Orbitron", sans-serif;
+}
+
+.bars {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.bar-shell {
+    width: 100%;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+
+#energyFill {
+    background: linear-gradient(90deg, #00ff99, #7bfff1);
+}
+
+#boostFill {
+    background: linear-gradient(90deg, #ffd54a, #ff8f3f);
+    width: 0%;
+}
+
+.mission-card {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(57, 179, 255, 0.14), rgba(68, 246, 209, 0.08));
+    border: 1px solid rgba(68, 246, 209, 0.2);
+}
+
+.mission-card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.mission-card p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.tasks {
+    display: grid;
+    gap: 8px;
+}
+
+.task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.task.done {
+    border: 1px solid rgba(121, 255, 140, 0.35);
+    background: rgba(121, 255, 140, 0.08);
+}
+
+.arena-wrap {
+    position: relative;
+}
+
+#gameArea {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 75% 20%, rgba(123, 240, 255, 0.18), transparent 18%),
+        linear-gradient(180deg, #0e2340 0%, #0a1930 45%, #091426 100%);
+    border: 1px solid rgba(123, 240, 255, 0.14);
+}
+
+.arena-exercise-banner {
+    position: absolute;
+    left: 22px;
+    bottom: 132px;
+    min-width: 230px;
+    max-width: 320px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(5, 16, 31, 0.82);
+    border: 1px solid rgba(123, 240, 255, 0.2);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.26);
+    z-index: 7;
+    backdrop-filter: blur(10px);
+}
+
+.arena-exercise-banner strong,
+.arena-exercise-banner span {
+    display: block;
+}
+
+.arena-exercise-banner strong {
+    font-family: "Orbitron", sans-serif;
+    font-size: 0.98rem;
+    color: var(--text);
+}
+
+.arena-exercise-banner span {
+    margin-top: 4px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.skyline,
+.particles,
+#ground,
+#laneGlow {
+    position: absolute;
+    inset: auto 0 0 0;
+}
+
+.skyline {
+    bottom: 55px;
+    height: 130px;
+    background:
+        linear-gradient(90deg,
+            transparent 0 4%,
+            rgba(255, 255, 255, 0.05) 4% 8%,
+            transparent 8% 12%,
+            rgba(255, 255, 255, 0.08) 12% 17%,
+            transparent 17% 22%,
+            rgba(255, 255, 255, 0.06) 22% 26%,
+            transparent 26% 31%,
+            rgba(255, 255, 255, 0.04) 31% 39%,
+            transparent 39% 45%,
+            rgba(255, 255, 255, 0.08) 45% 53%,
+            transparent 53% 62%,
+            rgba(255, 255, 255, 0.05) 62% 69%,
+            transparent 69% 74%,
+            rgba(255, 255, 255, 0.07) 74% 81%,
+            transparent 81% 100%);
+    opacity: 0.45;
+}
+
+.particles {
+    top: 0;
+    height: 100%;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, 0.4) 0 1px, transparent 2px),
+        radial-gradient(circle, rgba(68, 246, 209, 0.35) 0 1.5px, transparent 2px);
+    background-size: 120px 120px, 160px 160px;
+    animation: drift 16s linear infinite;
+    opacity: 0.35;
+}
+
+#laneGlow {
+    bottom: 18px;
+    height: 22px;
+    background: linear-gradient(90deg, transparent, rgba(68, 246, 209, 0.5), transparent);
+    filter: blur(10px);
+}
+
+#ground {
+    width: 220%;
+    height: 48px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(68, 246, 209, 0.6) 0 30px,
+            transparent 30px 60px
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
+    animation: moveGround 0.7s linear infinite;
+    border-top: 2px solid rgba(68, 246, 209, 0.6);
+}
+
+#player {
+    position: absolute;
+    left: 70px;
+    bottom: 44px;
+    width: 60px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    font-size: 3.2rem;
+    text-shadow: 0 0 18px rgba(68, 246, 209, 0.5);
+    transition: transform 0.15s ease;
+    z-index: 5;
+}
+
+#playerSprite {
+    display: block;
+    transform: scaleX(-1);
+    transform-origin: center;
+}
+
+#player.boosting {
+    filter: drop-shadow(0 0 10px rgba(255, 208, 74, 0.8));
+}
+
+.entity {
+    position: absolute;
+    bottom: 44px;
+    display: grid;
+    place-items: center;
+    z-index: 4;
+    user-select: none;
+}
+
+.obstacle {
+    width: 44px;
+    height: 52px;
+    font-size: 2rem;
+}
+
+.pickup {
+    width: 36px;
+    height: 36px;
+    bottom: 120px;
+    font-size: 1.7rem;
+    animation: bob 0.8s ease-in-out infinite alternate;
+}
+
+.flash {
+    animation: flashHit 0.28s linear 1;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+button {
+    border: 0;
+    border-radius: 18px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    color: #04111f;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #44f6d1, #39b3ff);
+    box-shadow: 0 12px 24px rgba(57, 179, 255, 0.25);
+}
+
+.secondary-btn {
+    background: linear-gradient(135deg, #ffd54a, #ff9f44);
+    box-shadow: 0 12px 24px rgba(255, 159, 68, 0.25);
+}
+
+.ghost-btn {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.side-panel {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+}
+
+.card {
+    padding: 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-family: "Orbitron", sans-serif;
+    font-size: 1rem;
+}
+
+.card p,
+.card li {
+    color: var(--muted);
+    font-size: 0.98rem;
+}
+
+.camera-card {
+    display: grid;
+    gap: 10px;
+}
+
+.camera-controls {
+    display: grid;
+    gap: 8px;
+}
+
+.camera-controls input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font: inherit;
+}
+
+.camera-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.camera-preview {
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    border-radius: 18px;
+    border: 1px solid rgba(123, 240, 255, 0.16);
+    background: rgba(3, 10, 20, 0.7);
+}
+
+.camera-preview video {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transform: scaleX(-1);
+    background: #06101b;
+}
+
+.camera-placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 200px;
+    padding: 18px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.prediction-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(68, 246, 209, 0.1);
+    border: 1px solid rgba(68, 246, 209, 0.22);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.feed {
+    min-height: 110px;
+}
+
+#eventLog {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+}
+
+#eventLog li {
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.ranking-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(2, 6, 14, 0.78);
+    padding: 20px;
+}
+
+.modal {
+    width: min(520px, 100%);
+    padding: 24px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(15, 31, 51, 0.95), rgba(9, 19, 33, 0.96));
+    border: 1px solid rgba(123, 240, 255, 0.18);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    text-align: center;
+}
+
+.modal h2 {
+    margin: 0 0 8px;
+    font-family: "Orbitron", sans-serif;
+}
+
+.modal p {
+    margin: 0 0 14px;
+    color: var(--muted);
+}
+
+.modal input {
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font: inherit;
+}
+
+.difficulty-picker {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.difficulty-picker span {
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.difficulty-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.difficulty-option {
+    display: block;
+    cursor: pointer;
+}
+
+.difficulty-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.difficulty-option span {
+    display: block;
+    padding: 12px 10px;
+    border-radius: 16px;
+    text-align: center;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.difficulty-option input:checked + span {
+    background: linear-gradient(135deg, rgba(68, 246, 209, 0.24), rgba(57, 179, 255, 0.18));
+    border-color: rgba(68, 246, 209, 0.5);
+}
+
+.difficulty-option:hover span {
+    transform: translateY(-1px);
+}
+
+.small-text {
+    font-size: 0.92rem;
+}
+
+@keyframes moveGround {
+    from { transform: translateX(-60px); }
+    to { transform: translateX(0); }
+}
+
+@keyframes drift {
+    from { transform: translateX(-120px); }
+    to { transform: translateX(0); }
+}
+
+@keyframes bob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+}
+
+@keyframes flashHit {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(2); }
+}
+
+@media (max-width: 860px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 560px) {
+    .app {
+        width: min(100% - 16px, 1080px);
+    }
+
+    .left-panel,
+    .side-panel {
+        padding: 12px;
+    }
+
+    #gameArea {
+        height: 260px;
+    }
+
+    #player {
+        left: 42px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <section class="hero">
+        <div class="title-block">
+            <h1>FITGAME</h1>
+            <p>Treino gamificado com combo, energia, missões, power-ups e pressão crescente.</p>
+        </div>
+        <div class="status-chip" id="statusChip">Preparando corrida</div>
+    </section>
+
+    <section class="dashboard">
+        <div class="panel left-panel">
+            <div class="metrics">
+                <div class="metric">
+                    <span>Pontuação</span>
+                    <strong id="scoreValue">0</strong>
+                </div>
+                <div class="metric">
+                    <span>Combo</span>
+                    <strong id="comboValue">0</strong>
+                </div>
+                <div class="metric">
+                    <span>Nível</span>
+                    <strong id="levelValue">1</strong>
+                </div>
+                <div class="metric">
+                    <span>Recorde</span>
+                    <strong id="highScoreValue">0</strong>
+                </div>
+            </div>
+
+            <div class="bars">
+                <div>
+                    <div class="bar-label">
+                        <span>Energia</span>
+                        <span id="energyText">100%</span>
+                    </div>
+                    <div class="bar-shell"><div class="bar-fill" id="energyFill"></div></div>
+                </div>
+                <div>
+                    <div class="bar-label">
+                        <span>Turbo</span>
+                        <span id="boostText">0%</span>
+                    </div>
+                    <div class="bar-shell"><div class="bar-fill" id="boostFill"></div></div>
+                </div>
+            </div>
+
+            <div class="mission-card">
+                <h2 id="missionTitle">Missão Ativa</h2>
+                <p id="missionDescription">Conclua objetivos para receber bônus e avançar mais rápido.</p>
+                <div class="tasks" id="taskList"></div>
+            </div>
+
+            <div class="arena-wrap">
+                <div id="gameArea">
+                    <div class="arena-exercise-banner">
+                        <strong id="arenaExerciseTitle">Preparando série</strong>
+                        <span id="arenaExerciseSubtitle">O exercício aparecerá aqui dentro da pista.</span>
+                    </div>
+                    <div class="particles"></div>
+                    <div class="skyline"></div>
+                    <div id="laneGlow"></div>
+                    <div id="player"><span id="playerSprite">🏃</span></div>
+                    <div id="ground"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="primary-btn" id="exerciseBtn">Completar exercício</button>
+                <button class="secondary-btn" id="boostBtn">Ativar turbo</button>
+                <button class="ghost-btn" id="soundBtn">Som ligado</button>
+                <button class="ghost-btn" id="pauseBtn">Pausar</button>
+                <button class="ghost-btn" id="restartBtn">Reiniciar</button>
+            </div>
+        </div>
+
+        <aside class="panel side-panel">
+            <div class="card">
+                <h3>Exercício Atual</h3>
+                <p id="exerciseName">Aguardando início</p>
+                <p class="small-text" id="exerciseHint">Use o botão principal ou a tecla espaço.</p>
+            </div>
+
+            <div class="card feed">
+                <h3>Feed da Corrida</h3>
+                <ul id="eventLog"></ul>
+            </div>
+
+            <div class="card camera-card">
+                <h3>Câmera IA</h3>
+                <div class="camera-controls">
+                    <input type="text" id="modelUrlInput" placeholder="Cole a URL do modelo do Teachable Machine">
+                    <input type="number" id="confidenceInput" min="0.5" max="0.99" step="0.01" value="0.9" placeholder="Confiança mínima">
+                    <div class="camera-actions">
+                        <button class="primary-btn" id="connectAiBtn">Conectar câmera</button>
+                        <button class="ghost-btn" id="stopAiBtn">Desligar IA</button>
+                    </div>
+                    <div class="prediction-pill" id="aiStatus">IA desligada</div>
+                </div>
+                <div class="camera-preview" id="cameraPreview">
+                    <div class="camera-placeholder" id="cameraPlaceholder">Conecte a câmera e informe a URL exportada do seu modelo.</div>
+                    <video id="cameraVideo" autoplay playsinline muted style="display:none;"></video>
+                </div>
+                <p class="small-text">Use a URL exportada do modelo de pose do Teachable Machine. As classes podem ser <code>agachamento</code>, <code>abdominal</code>, <code>polichinelos</code>, <code>prancha</code>, <code>burpee</code> e <code>corrida estacionaria</code>.</p>
+            </div>
+
+            <div class="card">
+                <h3>Como Jogar</h3>
+                <p>Espaço faz o exercício. T ativa o turbo quando a barra enche. Desvie mentalmente mantendo energia alta para não ser derrubado.</p>
+            </div>
+
+            <div class="card">
+                <h3>Top 5</h3>
+                <ol class="ranking-list" id="rankingList"></ol>
+            </div>
+        </aside>
+    </section>
+</div>
+
+<div class="overlay" id="startOverlay">
+    <div class="modal">
+        <h2>Entrar na Arena</h2>
+        <p>Coloque seu nome e comece sua corrida fitness futurista.</p>
+        <input type="text" id="playerNameInput" maxlength="18" placeholder="Seu nome">
+        <div class="difficulty-picker">
+            <span>Dificuldade</span>
+            <div class="difficulty-options">
+                <label class="difficulty-option">
+                    <input type="radio" name="difficulty" value="leve" checked>
+                    <span>Leve</span>
+                </label>
+                <label class="difficulty-option">
+                    <input type="radio" name="difficulty" value="normal">
+                    <span>Normal</span>
+                </label>
+                <label class="difficulty-option">
+                    <input type="radio" name="difficulty" value="hard">
+                    <span>Hard</span>
+                </label>
+            </div>
+        </div>
+        <button class="primary-btn" id="startBtn">Iniciar jogo</button>
+        <p class="small-text">Dica: quanto maior o combo, maiores os bônus.</p>
+    </div>
+</div>
+
+<div class="overlay" id="gameOverOverlay" style="display:none;">
+    <div class="modal">
+        <h2 id="gameOverTitle">Fim de jogo</h2>
+        <p id="gameOverSummary"></p>
+        <button class="primary-btn" id="playAgainBtn">Jogar novamente</button>
+    </div>
+</div>
+
+<audio id="successSound" preload="auto" src="https://actions.google.com/sounds/v1/cartoon/pop.ogg"></audio>
+<audio id="hitSound" preload="auto" src="https://actions.google.com/sounds/v1/impacts/crash.ogg"></audio>
+<audio id="seriesSuccessSound" preload="auto" src="https://actions.google.com/sounds/v1/cartoon/concussive_hit_guitar_boing.ogg"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+
+<script>
+const playerEl = document.getElementById("player");
+const gameAreaEl = document.getElementById("gameArea");
+const energyFillEl = document.getElementById("energyFill");
+const energyTextEl = document.getElementById("energyText");
+const boostFillEl = document.getElementById("boostFill");
+const boostTextEl = document.getElementById("boostText");
+const scoreValueEl = document.getElementById("scoreValue");
+const comboValueEl = document.getElementById("comboValue");
+const levelValueEl = document.getElementById("levelValue");
+const highScoreValueEl = document.getElementById("highScoreValue");
+const missionTitleEl = document.getElementById("missionTitle");
+const missionDescriptionEl = document.getElementById("missionDescription");
+const taskListEl = document.getElementById("taskList");
+const arenaExerciseTitleEl = document.getElementById("arenaExerciseTitle");
+const arenaExerciseSubtitleEl = document.getElementById("arenaExerciseSubtitle");
+const exerciseNameEl = document.getElementById("exerciseName");
+const exerciseHintEl = document.getElementById("exerciseHint");
+const eventLogEl = document.getElementById("eventLog");
+const rankingListEl = document.getElementById("rankingList");
+const statusChipEl = document.getElementById("statusChip");
+const startOverlayEl = document.getElementById("startOverlay");
+const gameOverOverlayEl = document.getElementById("gameOverOverlay");
+const gameOverTitleEl = document.getElementById("gameOverTitle");
+const gameOverSummaryEl = document.getElementById("gameOverSummary");
+const nameInputEl = document.getElementById("playerNameInput");
+const difficultyInputs = document.querySelectorAll('input[name="difficulty"]');
+const modelUrlInputEl = document.getElementById("modelUrlInput");
+const confidenceInputEl = document.getElementById("confidenceInput");
+const connectAiBtn = document.getElementById("connectAiBtn");
+const stopAiBtn = document.getElementById("stopAiBtn");
+const aiStatusEl = document.getElementById("aiStatus");
+const cameraVideoEl = document.getElementById("cameraVideo");
+const cameraPlaceholderEl = document.getElementById("cameraPlaceholder");
+const successSoundEl = document.getElementById("successSound");
+const hitSoundEl = document.getElementById("hitSound");
+const seriesSuccessSoundEl = document.getElementById("seriesSuccessSound");
+
+const exerciseBtn = document.getElementById("exerciseBtn");
+const boostBtn = document.getElementById("boostBtn");
+const soundBtn = document.getElementById("soundBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const restartBtn = document.getElementById("restartBtn");
+const startBtn = document.getElementById("startBtn");
+const playAgainBtn = document.getElementById("playAgainBtn");
+
+const exercises = [
+    { name: "Polichinelos", gain: 14, points: 12, emoji: "🤸" },
+    { name: "Agachamento", gain: 18, points: 16, emoji: "🏋️" },
+    { name: "Prancha", gain: 22, points: 20, emoji: "🧘" },
+    { name: "Burpee", gain: 28, points: 28, emoji: "🔥" },
+    { name: "Corrida estacionária", gain: 16, points: 18, emoji: "🏃" },
+    { name: "Abdominal", gain: 20, points: 18, emoji: "💪" }
+];
+
+const missionPool = [
+    {
+        title: "Aquecimento Total",
+        description: "Conclua exercícios básicos para entrar no ritmo.",
+        tasks: [
+            { key: "exerciseCount", label: "Fazer 5 exercícios", goal: 5 },
+            { key: "comboPeak", label: "Alcançar combo 3", goal: 3 }
+        ],
+        reward: { energy: 20, boost: 15, score: 80 }
+    },
+    {
+        title: "Ritmo de Elite",
+        description: "Mantenha consistência e fuja do colapso.",
+        tasks: [
+            { key: "exerciseCount", label: "Fazer 8 exercícios", goal: 8 },
+            { key: "survivalTime", label: "Sobreviver 28 segundos", goal: 28 }
+        ],
+        reward: { energy: 25, boost: 20, score: 140 }
+    },
+    {
+        title: "Sem Desistir",
+        description: "Mostre controle e evite momentos críticos.",
+        tasks: [
+            { key: "exerciseCount", label: "Fazer 6 exercícios", goal: 6 },
+            { key: "nearDangerSaves", label: "Recuperar energia 1 vez no perigo", goal: 1 }
+        ],
+        reward: { energy: 30, boost: 20, score: 150 }
+    },
+    {
+        title: "Sprint Final",
+        description: "Feche a sequência com intensidade máxima.",
+        tasks: [
+            { key: "boostUses", label: "Usar turbo 1 vez", goal: 1 },
+            { key: "pickups", label: "Coletar 2 power-ups", goal: 2 }
+        ],
+        reward: { energy: 18, boost: 35, score: 180 }
+    }
+];
+
+const difficultySettings = {
+    leve: {
+        label: "Leve",
+        restDurationMs: 60000,
+        passiveDrain: 0.010,
+        boostDrain: 0.007,
+        exerciseBonus: 8,
+        repsMin: 4,
+        repsMax: 6,
+        boostGain: 14,
+        obstacleDamage: 12,
+        pickupEnergy: 24,
+        pickupBoost: 34,
+        startObstacleIn: 2200,
+        startPickupIn: 3000,
+        obstacleMin: 1700,
+        obstacleMax: 2600,
+        obstacleLevelStep: 24,
+        pickupMin: 2800,
+        pickupMax: 4800,
+        baseSpeed: 6.7,
+        speedPerLevel: 0.26
+    },
+    normal: {
+        label: "Normal",
+        restDurationMs: 45000,
+        passiveDrain: 0.012,
+        boostDrain: 0.009,
+        exerciseBonus: 6,
+        repsMin: 3,
+        repsMax: 5,
+        boostGain: 12,
+        obstacleDamage: 16,
+        pickupEnergy: 20,
+        pickupBoost: 30,
+        startObstacleIn: 1800,
+        startPickupIn: 3400,
+        obstacleMin: 1400,
+        obstacleMax: 2200,
+        obstacleLevelStep: 30,
+        pickupMin: 3200,
+        pickupMax: 5600,
+        baseSpeed: 7.2,
+        speedPerLevel: 0.32
+    },
+    hard: {
+        label: "Hard",
+        restDurationMs: 30000,
+        passiveDrain: 0.015,
+        boostDrain: 0.011,
+        exerciseBonus: 3,
+        repsMin: 2,
+        repsMax: 4,
+        boostGain: 10,
+        obstacleDamage: 22,
+        pickupEnergy: 16,
+        pickupBoost: 24,
+        startObstacleIn: 1350,
+        startPickupIn: 4200,
+        obstacleMin: 980,
+        obstacleMax: 1600,
+        obstacleLevelStep: 38,
+        pickupMin: 4200,
+        pickupMax: 6800,
+        baseSpeed: 7.9,
+        speedPerLevel: 0.38
+    }
+};
+
+const state = {
+    playerName: "",
+    difficulty: "leve",
+    score: 0,
+    energy: 100,
+    combo: 0,
+    level: 1,
+    boost: 0,
+    isPaused: false,
+    isBoosting: false,
+    isResting: false,
+    restRemainingMs: 0,
+    gameOver: true,
+    currentExercise: null,
+    exerciseRepsDone: 0,
+    exerciseRepsTarget: 0,
+    lastExercise: null,
+    highScore: Number(localStorage.getItem("fitrun_pro_high") || 0),
+    ranking: JSON.parse(localStorage.getItem("fitrun_pro_ranking") || "[]"),
+    missionIndex: 0,
+    missionProgress: {
+        exerciseCount: 0,
+        comboPeak: 0,
+        survivalTime: 0,
+        nearDangerSaves: 0,
+        boostUses: 0,
+        pickups: 0
+    },
+    entities: [],
+    elapsedMs: 0,
+    nextObstacleIn: difficultySettings.leve.startObstacleIn,
+    nextPickupIn: difficultySettings.leve.startPickupIn,
+    speed: difficultySettings.leve.baseSpeed
+};
+
+let lastFrameTime = 0;
+let animationId = 0;
+let predictionLoopId = 0;
+
+const aiState = {
+    enabled: false,
+    model: null,
+    webcam: null,
+    isPredicting: false,
+    confidenceThreshold: Number(localStorage.getItem("fitgame_ai_confidence") || 0.75),
+    modelUrl: localStorage.getItem("fitgame_ai_model_url") || "",
+    lastTopLabel: "",
+    lastRegisteredAt: 0,
+    autoProgressMs: 1300
+};
+
+const audioState = {
+    enabled: true,
+    unlocked: false,
+    context: null,
+    musicIntervalId: 0,
+    step: 0
+};
+
+function safePlay(audioEl) {
+    if (!audioState.enabled) return;
+    audioEl.currentTime = 0;
+    audioEl.play().catch(() => {});
+}
+
+function createTone(frequency, duration, type = "sawtooth", volume = 0.03, when = 0) {
+    if (!audioState.context) return;
+    const ctx = audioState.context;
+    const startTime = ctx.currentTime + when;
+    const endTime = startTime + duration;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, startTime);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(endTime + 0.02);
+}
+
+function playMusicStep() {
+    if (!audioState.enabled || !audioState.context) return;
+    const bassline = [110, 110, 146.83, 110, 164.81, 146.83, 110, 98];
+    const leadline = [220, 246.94, 293.66, 246.94, 329.63, 293.66, 246.94, 220];
+    const index = audioState.step % bassline.length;
+
+    createTone(bassline[index], 0.22, "square", 0.035, 0);
+    createTone(leadline[index], 0.12, "triangle", 0.018, 0.06);
+
+    if (audioState.step % 2 === 0) {
+        createTone(880, 0.04, "triangle", 0.012, 0.02);
+    }
+
+    audioState.step += 1;
+}
+
+function startBackgroundMusic() {
+    if (!audioState.enabled) return;
+    if (!audioState.context) return;
+    if (audioState.musicIntervalId) return;
+    playMusicStep();
+    audioState.musicIntervalId = window.setInterval(playMusicStep, 320);
+}
+
+function stopBackgroundMusic() {
+    if (audioState.musicIntervalId) {
+        window.clearInterval(audioState.musicIntervalId);
+        audioState.musicIntervalId = 0;
+    }
+}
+
+function updateSoundButton() {
+    soundBtn.textContent = audioState.enabled ? "Som ligado" : "Som desligado";
+}
+
+function unlockAudio() {
+    if (audioState.unlocked) return;
+    audioState.unlocked = true;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextCtor && !audioState.context) {
+        audioState.context = new AudioContextCtor();
+        if (audioState.context.state === "suspended") {
+            audioState.context.resume().catch(() => {});
+        }
+    }
+    [successSoundEl, hitSoundEl, seriesSuccessSoundEl].forEach(audioEl => {
+        audioEl.volume = 1;
+        const playAttempt = audioEl.play();
+        if (playAttempt && typeof playAttempt.then === "function") {
+            playAttempt.then(() => {
+                audioEl.pause();
+                audioEl.currentTime = 0;
+            }).catch(() => {});
+        }
+    });
+}
+
+function toggleSound() {
+    audioState.enabled = !audioState.enabled;
+    if (!audioState.enabled) {
+        stopBackgroundMusic();
+    } else if (!state.gameOver && startOverlayEl.style.display === "none") {
+        unlockAudio();
+        startBackgroundMusic();
+    }
+    updateSoundButton();
+}
+
+function rand(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function normalizeLabel(value) {
+    return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+}
+
+function getExerciseAliases(exerciseName) {
+    const normalized = normalizeLabel(exerciseName);
+    const aliases = {
+        "agachamento": ["agachamento", "agachamentos", "squat", "squats"],
+        "abdominal": ["abdominal", "abdominais", "sit up", "situp", "sit ups", "crunch", "crunches"],
+        "polichinelos": ["polichinelos", "polichinelo", "jumping jack", "jumping jacks"],
+        "prancha": ["prancha", "plank"],
+        "burpee": ["burpee", "burpees"],
+        "corrida estacionaria": ["corrida estacionaria", "corrida", "running", "running in place", "run"]
+    };
+    return aliases[normalized] || [normalized];
+}
+
+function predictionMatchesExercise(prediction, exerciseName) {
+    if (!prediction) return false;
+    const label = normalizeLabel(prediction.className);
+    const aliases = getExerciseAliases(exerciseName);
+    return aliases.some(alias => label === alias || label.includes(alias) || alias.includes(label));
+}
+
+function isActivityLabel(prediction) {
+    if (!prediction) return false;
+    const label = normalizeLabel(prediction.className);
+    const activityAliases = [
+        "atividade",
+        "ativo",
+        "atividade fisica",
+        "exercicio",
+        "movimento",
+        "action",
+        "active",
+        "exercise",
+        "moving"
+    ];
+    return activityAliases.some(alias => label === alias || label.includes(alias) || alias.includes(label));
+}
+
+function isRestLabel(prediction) {
+    if (!prediction) return false;
+    const label = normalizeLabel(prediction.className);
+    const restAliases = [
+        "repouso",
+        "descanso",
+        "parado",
+        "idle",
+        "rest",
+        "resting",
+        "stop",
+        "stopped"
+    ];
+    return restAliases.some(alias => label === alias || label.includes(alias) || alias.includes(label));
+}
+
+function updateAiStatus(message, isActive = false) {
+    aiStatusEl.textContent = message;
+    aiStatusEl.style.background = isActive ? "rgba(121, 255, 140, 0.12)" : "rgba(68, 246, 209, 0.1)";
+    aiStatusEl.style.borderColor = isActive ? "rgba(121, 255, 140, 0.28)" : "rgba(68, 246, 209, 0.22)";
+}
+
+function setCameraVisible(isVisible) {
+    cameraVideoEl.style.display = isVisible ? "block" : "none";
+    cameraPlaceholderEl.style.display = isVisible ? "none" : "grid";
+}
+
+async function startAiCamera() {
+    if (!window.tmPose) {
+        updateAiStatus("Biblioteca da IA não carregou.");
+        return;
+    }
+
+    const baseUrl = modelUrlInputEl.value.trim();
+    if (!baseUrl) {
+        updateAiStatus("Informe a URL do modelo.");
+        return;
+    }
+
+    try {
+        updateAiStatus("Carregando modelo...");
+        aiState.confidenceThreshold = Number(confidenceInputEl.value || 0.9);
+        aiState.modelUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        localStorage.setItem("fitgame_ai_model_url", aiState.modelUrl);
+        localStorage.setItem("fitgame_ai_confidence", String(aiState.confidenceThreshold));
+
+        aiState.model = await tmPose.load(aiState.modelUrl + "model.json", aiState.modelUrl + "metadata.json");
+        aiState.webcam = new tmPose.Webcam(320, 240, true);
+        await aiState.webcam.setup();
+        await aiState.webcam.play();
+        if (aiState.webcam.webcam && aiState.webcam.webcam.srcObject) {
+            cameraVideoEl.srcObject = aiState.webcam.webcam.srcObject;
+            await cameraVideoEl.play();
+        }
+
+        aiState.enabled = true;
+        aiState.lastTopLabel = "";
+        aiState.lastRegisteredAt = 0;
+        setCameraVisible(true);
+        updateAiStatus("IA ligada e reconhecendo.", true);
+        addLog("Câmera IA conectada com sucesso.");
+        if (!predictionLoopId) {
+            predictionLoopId = requestAnimationFrame(runPredictionLoop);
+        }
+    } catch (error) {
+        aiState.enabled = false;
+        updateAiStatus(`Falha ao conectar IA: ${error.message || "erro desconhecido"}`);
+        addLog(`Não foi possível iniciar a câmera IA: ${error.message || "erro desconhecido"}.`);
+        console.error(error);
+    }
+}
+
+function stopAiCamera() {
+    aiState.enabled = false;
+    aiState.isPredicting = false;
+    aiState.model = null;
+    aiState.lastTopLabel = "";
+    aiState.lastRegisteredAt = 0;
+
+    if (predictionLoopId) {
+        cancelAnimationFrame(predictionLoopId);
+        predictionLoopId = 0;
+    }
+
+    if (aiState.webcam) {
+        const tracks = aiState.webcam.webcam && aiState.webcam.webcam.srcObject
+            ? aiState.webcam.webcam.srcObject.getTracks()
+            : [];
+        tracks.forEach(track => track.stop());
+        aiState.webcam.stop();
+        aiState.webcam = null;
+    }
+
+    cameraVideoEl.srcObject = null;
+    setCameraVisible(false);
+    updateAiStatus("IA desligada");
+}
+
+function canAiRegister(predictions) {
+    if (!state.currentExercise || state.gameOver || state.isResting || state.isPaused) return false;
+    if (!predictions || !predictions.length) return false;
+
+    const matchingPrediction = predictions.find(item =>
+        predictionMatchesExercise(item, state.currentExercise.name) && item.probability >= aiState.confidenceThreshold
+    );
+    const genericActivityPrediction = predictions.find(item =>
+        isActivityLabel(item) && item.probability >= aiState.confidenceThreshold
+    );
+    const activePrediction = matchingPrediction || genericActivityPrediction;
+    const restPrediction = predictions.find(item => isRestLabel(item));
+
+    if (!activePrediction) {
+        if (restPrediction) {
+            updateAiStatus(`IA: ${restPrediction.className} ${Math.round(restPrediction.probability * 100)}% • aguardando atividade`, true);
+        }
+        return false;
+    }
+
+    if (Date.now() - aiState.lastRegisteredAt < aiState.autoProgressMs) {
+        updateAiStatus(`IA: ${activePrediction.className} ${Math.round(activePrediction.probability * 100)}% • preenchendo série`, true);
+        return false;
+    }
+
+    aiState.lastRegisteredAt = Date.now();
+    updateAiStatus(`IA: ${activePrediction.className} ${Math.round(activePrediction.probability * 100)}% • repetição automática`, true);
+    return true;
+}
+
+async function runPredictionLoop() {
+    if (!aiState.enabled || !aiState.model || !aiState.webcam) {
+        predictionLoopId = 0;
+        return;
+    }
+
+    if (!aiState.isPredicting) {
+        aiState.isPredicting = true;
+        try {
+            aiState.webcam.update();
+            const { posenetOutput } = await aiState.model.estimatePose(aiState.webcam.canvas);
+            const predictions = await aiState.model.predict(posenetOutput);
+            predictions.sort((a, b) => b.probability - a.probability);
+            const topPrediction = predictions[0];
+
+            if (topPrediction) {
+                aiState.lastTopLabel = `${topPrediction.className} ${Math.round(topPrediction.probability * 100)}%`;
+                updateAiStatus(`IA: ${aiState.lastTopLabel}`, true);
+                if (canAiRegister(predictions)) {
+                    addLog(`IA reconheceu ${topPrediction.className}.`);
+                    registerExercise(true);
+                }
+            }
+        } catch (error) {
+            updateAiStatus("Erro na leitura da IA.");
+            console.error(error);
+        } finally {
+            aiState.isPredicting = false;
+        }
+    }
+
+    predictionLoopId = requestAnimationFrame(runPredictionLoop);
+}
+
+function formatCountdown(ms) {
+    const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function pickExercise() {
+    const config = getDifficultyConfig();
+    const available = exercises.filter(item => item.name !== state.lastExercise);
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    state.lastExercise = chosen.name;
+    state.currentExercise = chosen;
+    state.exerciseRepsDone = 0;
+    state.exerciseRepsTarget = Math.floor(rand(config.repsMin, config.repsMax + 1));
+    exerciseNameEl.textContent = chosen.emoji + " " + chosen.name;
+    exerciseHintEl.textContent = `Série: 0/${state.exerciseRepsTarget} • Bônus: +${chosen.gain} energia e +${chosen.points} pontos base.`;
+    arenaExerciseTitleEl.textContent = `${chosen.emoji} ${chosen.name}`;
+    arenaExerciseSubtitleEl.textContent = `Série 0/${state.exerciseRepsTarget}`;
+    return chosen;
+}
+
+function renderExerciseProgress() {
+    if (!state.currentExercise) return;
+    exerciseNameEl.textContent = state.currentExercise.emoji + " " + state.currentExercise.name;
+    exerciseHintEl.textContent = `Série: ${state.exerciseRepsDone}/${state.exerciseRepsTarget} • Bônus: +${state.currentExercise.gain} energia e +${state.currentExercise.points} pontos base.`;
+    arenaExerciseTitleEl.textContent = `${state.currentExercise.emoji} ${state.currentExercise.name}`;
+    arenaExerciseSubtitleEl.textContent = `Série ${state.exerciseRepsDone}/${state.exerciseRepsTarget}`;
+}
+
+function startRestPeriod() {
+    const config = getDifficultyConfig();
+    state.isResting = true;
+    state.restRemainingMs = config.restDurationMs;
+    exerciseNameEl.textContent = "🛌 Descanso";
+    exerciseHintEl.textContent = `Próxima série em ${formatCountdown(state.restRemainingMs)}.`;
+    arenaExerciseTitleEl.textContent = "🛌 Descanso";
+    arenaExerciseSubtitleEl.textContent = `Próxima série em ${formatCountdown(state.restRemainingMs)}`;
+    safePlay(seriesSuccessSoundEl);
+    addLog(`Descanso iniciado por ${formatCountdown(config.restDurationMs)}.`);
+}
+
+function finishRestPeriod() {
+    state.isResting = false;
+    state.restRemainingMs = 0;
+    pickExercise();
+    addLog("Descanso encerrado. Nova série liberada.");
+}
+
+function togglePause() {
+    if (state.gameOver) return;
+    if (startOverlayEl.style.display !== "none") return;
+
+    state.isPaused = !state.isPaused;
+
+    if (state.isPaused) {
+        stopBackgroundMusic();
+        arenaExerciseTitleEl.textContent = "⏸️ Pausado";
+        arenaExerciseSubtitleEl.textContent = "Clique em Pausar novamente para continuar.";
+        addLog("Jogo pausado.");
+    } else if (state.isResting) {
+        startBackgroundMusic();
+        arenaExerciseTitleEl.textContent = "🛌 Descanso";
+        arenaExerciseSubtitleEl.textContent = `Próxima série em ${formatCountdown(state.restRemainingMs)}`;
+        addLog("Jogo retomado.");
+    } else if (state.currentExercise) {
+        startBackgroundMusic();
+        renderExerciseProgress();
+        addLog("Jogo retomado.");
+    }
+
+    updateHud();
+}
+
+function getDifficultyConfig() {
+    return difficultySettings[state.difficulty] || difficultySettings.normal;
+}
+
+function getSelectedDifficulty() {
+    const selected = Array.from(difficultyInputs).find(input => input.checked);
+    return selected ? selected.value : "leve";
+}
+
+function getCurrentMission() {
+    return missionPool[state.missionIndex % missionPool.length];
+}
+
+function resetMissionProgress() {
+    state.missionProgress = {
+        exerciseCount: 0,
+        comboPeak: 0,
+        survivalTime: 0,
+        nearDangerSaves: 0,
+        boostUses: 0,
+        pickups: 0
+    };
+}
+
+function renderMission() {
+    const mission = getCurrentMission();
+    missionTitleEl.textContent = mission.title;
+    missionDescriptionEl.textContent = mission.description;
+    taskListEl.innerHTML = "";
+
+    mission.tasks.forEach(task => {
+        const current = Math.min(state.missionProgress[task.key] || 0, task.goal);
+        const done = current >= task.goal;
+        const row = document.createElement("div");
+        row.className = "task" + (done ? " done" : "");
+        row.innerHTML = `<span>${task.label}</span><strong>${current}/${task.goal}</strong>`;
+        taskListEl.appendChild(row);
+    });
+}
+
+function addLog(message) {
+    const entry = document.createElement("li");
+    entry.textContent = message;
+    eventLogEl.prepend(entry);
+    while (eventLogEl.children.length > 5) {
+        eventLogEl.removeChild(eventLogEl.lastChild);
+    }
+}
+
+function renderRanking() {
+    rankingListEl.innerHTML = "";
+    const top = state.ranking.slice(0, 5);
+    if (!top.length) {
+        const item = document.createElement("li");
+        item.textContent = "Nenhuma corrida registrada ainda.";
+        rankingListEl.appendChild(item);
+        return;
+    }
+
+    top.forEach(player => {
+        const item = document.createElement("li");
+        item.textContent = `${player.nome} - ${player.score}`;
+        rankingListEl.appendChild(item);
+    });
+}
+
+function updateHud() {
+    scoreValueEl.textContent = Math.floor(state.score);
+    comboValueEl.textContent = state.combo;
+    levelValueEl.textContent = state.level;
+    highScoreValueEl.textContent = state.highScore;
+
+    const clampedEnergy = Math.max(0, Math.min(100, state.energy));
+    const clampedBoost = Math.max(0, Math.min(100, state.boost));
+
+    energyFillEl.style.width = clampedEnergy + "%";
+    energyTextEl.textContent = Math.round(clampedEnergy) + "%";
+    boostFillEl.style.width = clampedBoost + "%";
+    boostTextEl.textContent = Math.round(clampedBoost) + "%";
+
+    exerciseBtn.disabled = state.gameOver || state.isResting || state.isPaused;
+    boostBtn.disabled = state.gameOver || state.isResting || state.isPaused || state.boost < 100 || state.isBoosting;
+    pauseBtn.disabled = state.gameOver;
+    exerciseBtn.textContent = state.isResting ? `Descanso ${formatCountdown(state.restRemainingMs)}` : (state.isPaused ? "Jogo pausado" : "Completar exercício");
+    boostBtn.textContent = state.isResting ? "Turbo pausado" : "Ativar turbo";
+    pauseBtn.textContent = state.isPaused ? "Continuar" : "Pausar";
+
+    if (state.isPaused) {
+        energyFillEl.style.background = "linear-gradient(90deg, #8da2ff, #5ecfff)";
+        document.body.classList.remove("danger-mode");
+        statusChipEl.textContent = `Pausado • ${getDifficultyConfig().label}`;
+    } else if (state.isResting) {
+        energyFillEl.style.background = "linear-gradient(90deg, #8de7ff, #44f6d1)";
+        document.body.classList.remove("danger-mode");
+        statusChipEl.textContent = `Descanso • ${formatCountdown(state.restRemainingMs)} • ${getDifficultyConfig().label}`;
+    } else if (clampedEnergy < 25) {
+        energyFillEl.style.background = "linear-gradient(90deg, #ff5d73, #ff9470)";
+        document.body.classList.add("danger-mode");
+        statusChipEl.textContent = `Zona crítica • ${getDifficultyConfig().label}`;
+    } else if (state.isBoosting) {
+        energyFillEl.style.background = "linear-gradient(90deg, #ffd54a, #ff9f44)";
+        document.body.classList.remove("danger-mode");
+        statusChipEl.textContent = `Turbo ativo • ${getDifficultyConfig().label}`;
+    } else {
+        energyFillEl.style.background = "linear-gradient(90deg, #00ff99, #7bfff1)";
+        document.body.classList.remove("danger-mode");
+        statusChipEl.textContent = `Ritmo estável • ${getDifficultyConfig().label}`;
+    }
+
+    playerEl.classList.toggle("boosting", state.isBoosting);
+    renderMission();
+}
+
+function completeMission() {
+    const mission = getCurrentMission();
+    state.energy = Math.min(100, state.energy + mission.reward.energy);
+    state.boost = Math.min(100, state.boost + mission.reward.boost);
+    state.score += mission.reward.score;
+    state.level += 1;
+    state.speed += 0.55;
+    addLog(`Missão concluída: ${mission.title}`);
+    safePlay(successSoundEl);
+    state.missionIndex += 1;
+    resetMissionProgress();
+    renderMission();
+}
+
+function checkMissionProgress() {
+    const mission = getCurrentMission();
+    const completed = mission.tasks.every(task => (state.missionProgress[task.key] || 0) >= task.goal);
+    if (completed) {
+        completeMission();
+    }
+}
+
+function registerExercise(fromAi = false) {
+    if (state.gameOver || state.isResting || state.isPaused) return;
+
+    const config = getDifficultyConfig();
+    if (!state.currentExercise) {
+        pickExercise();
+    }
+
+    const current = state.currentExercise;
+    const wasDanger = state.energy < 25;
+
+    state.energy = Math.min(100, state.energy + current.gain + config.exerciseBonus);
+    state.combo += 1;
+    state.score += current.points + state.combo * 2;
+    state.boost = Math.min(100, state.boost + config.boostGain + state.combo * 0.8);
+    state.missionProgress.exerciseCount += 1;
+    state.missionProgress.comboPeak = Math.max(state.missionProgress.comboPeak, state.combo);
+    state.exerciseRepsDone += 1;
+
+    if (state.combo > 0 && state.combo % 5 === 0) {
+        state.energy = Math.min(100, state.energy + 10);
+        addLog(`Combo ${state.combo}: recuperação extra de energia.`);
+    }
+
+    if (wasDanger && state.energy >= 35) {
+        state.missionProgress.nearDangerSaves += 1;
+        addLog("Recuperação crítica executada com sucesso.");
+    } else if (fromAi) {
+        addLog(`${current.name} reconhecido pela câmera.`);
+    } else {
+        addLog(`${current.name} concluído.`);
+    }
+
+    safePlay(successSoundEl);
+    playerEl.style.transform = "translateY(-8px) scale(1.06)";
+    setTimeout(() => {
+        playerEl.style.transform = "";
+    }, 120);
+
+    if (state.exerciseRepsDone >= state.exerciseRepsTarget) {
+        addLog(`Série de ${current.name} concluída.`);
+        startRestPeriod();
+    } else {
+        renderExerciseProgress();
+    }
+
+    updateHud();
+    checkMissionProgress();
+}
+
+function activateBoost() {
+    if (state.gameOver || state.isResting || state.isPaused || state.boost < 100 || state.isBoosting) return;
+
+    state.isBoosting = true;
+    state.boost = 0;
+    state.missionProgress.boostUses += 1;
+    addLog("Turbo ativado por 6 segundos.");
+    updateHud();
+    checkMissionProgress();
+
+    setTimeout(() => {
+        state.isBoosting = false;
+        updateHud();
+    }, 6000);
+}
+
+function spawnEntity(kind) {
+    const el = document.createElement("div");
+    el.className = `entity ${kind}`;
+    el.style.left = gameAreaEl.clientWidth + 30 + "px";
+
+    if (kind === "obstacle") {
+        const obstacleIcons = ["🚧", "🛴", "🧱", "⚠️"];
+        el.textContent = obstacleIcons[Math.floor(Math.random() * obstacleIcons.length)];
+    } else {
+        const pickupIcons = ["⚡", "💧", "⭐"];
+        el.textContent = pickupIcons[Math.floor(Math.random() * pickupIcons.length)];
+    }
+
+    gameAreaEl.appendChild(el);
+    state.entities.push({
+        kind,
+        el,
+        x: gameAreaEl.clientWidth + 30,
+        y: kind === "pickup" ? rand(96, 150) : 44
+    });
+    el.style.bottom = state.entities[state.entities.length - 1].y + "px";
+}
+
+function removeEntity(entity) {
+    entity.el.remove();
+    state.entities = state.entities.filter(item => item !== entity);
+}
+
+function intersects(entity) {
+    const playerRect = {
+        left: 70,
+        right: 120,
+        bottom: 44,
+        top: 122
+    };
+
+    const entityLeft = entity.x;
+    const entityRight = entity.x + (entity.kind === "pickup" ? 36 : 44);
+    const entityBottom = entity.y;
+    const entityTop = entity.y + (entity.kind === "pickup" ? 36 : 52);
+
+    return !(
+        playerRect.right < entityLeft ||
+        playerRect.left > entityRight ||
+        playerRect.top < entityBottom ||
+        playerRect.bottom > entityTop
+    );
+}
+
+function handleObstacleHit(entity) {
+    const config = getDifficultyConfig();
+    removeEntity(entity);
+    if (state.isBoosting) {
+        state.score += 40;
+        addLog("Turbo rompeu um obstáculo.");
+        return;
+    }
+
+    state.energy -= config.obstacleDamage;
+    state.combo = 0;
+    playerEl.classList.add("flash");
+    setTimeout(() => playerEl.classList.remove("flash"), 250);
+    safePlay(hitSoundEl);
+    addLog("Impacto! Combo reiniciado.");
+
+    if (state.energy <= 0) {
+        finishGame("Você foi derrubado pelos obstáculos.");
+    }
+}
+
+function handlePickup(entity) {
+    const config = getDifficultyConfig();
+    removeEntity(entity);
+    state.energy = Math.min(100, state.energy + config.pickupEnergy);
+    state.boost = Math.min(100, state.boost + config.pickupBoost);
+    state.score += 35;
+    state.missionProgress.pickups += 1;
+    addLog("Power-up coletado.");
+    safePlay(successSoundEl);
+    checkMissionProgress();
+}
+
+function updateEntities(deltaMs) {
+    const speed = state.speed + (state.isBoosting ? 4.5 : 0);
+    const distance = speed * (deltaMs / 16.666);
+
+    state.entities.slice().forEach(entity => {
+        entity.x -= distance;
+        entity.el.style.left = entity.x + "px";
+
+        if (intersects(entity)) {
+            if (entity.kind === "obstacle") {
+                handleObstacleHit(entity);
+            } else {
+                handlePickup(entity);
+            }
+            return;
+        }
+
+        if (entity.x < -80) {
+            removeEntity(entity);
+        }
+    });
+}
+
+function updateDifficulty() {
+    const config = getDifficultyConfig();
+    const baseLevel = 1 + Math.floor(state.score / 220);
+    state.level = Math.max(state.level, baseLevel);
+    state.speed = config.baseSpeed + (state.level - 1) * config.speedPerLevel;
+}
+
+function gameLoop(timestamp) {
+    if (state.gameOver) return;
+
+    const config = getDifficultyConfig();
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const deltaMs = timestamp - lastFrameTime;
+    lastFrameTime = timestamp;
+
+    if (state.isPaused) {
+        updateHud();
+        animationId = requestAnimationFrame(gameLoop);
+        return;
+    }
+
+    if (state.isResting) {
+        state.restRemainingMs -= deltaMs;
+        if (state.restRemainingMs <= 0) {
+            finishRestPeriod();
+        } else {
+            exerciseHintEl.textContent = `Próxima série em ${formatCountdown(state.restRemainingMs)}.`;
+            arenaExerciseTitleEl.textContent = "🛌 Descanso";
+            arenaExerciseSubtitleEl.textContent = `Próxima série em ${formatCountdown(state.restRemainingMs)}`;
+        }
+        updateHud();
+        animationId = requestAnimationFrame(gameLoop);
+        return;
+    }
+
+    state.elapsedMs += deltaMs;
+    state.missionProgress.survivalTime = Math.floor(state.elapsedMs / 1000);
+
+    state.score += deltaMs * (state.isBoosting ? 0.03 : 0.02);
+    state.energy -= deltaMs * (state.isBoosting ? config.boostDrain : config.passiveDrain);
+    state.nextObstacleIn -= deltaMs;
+    state.nextPickupIn -= deltaMs;
+
+    if (state.nextObstacleIn <= 0) {
+        spawnEntity("obstacle");
+        state.nextObstacleIn = Math.max(
+            config.obstacleMin,
+            rand(config.obstacleMin, config.obstacleMax) - state.level * config.obstacleLevelStep
+        );
+    }
+
+    if (state.nextPickupIn <= 0) {
+        spawnEntity("pickup");
+        state.nextPickupIn = rand(config.pickupMin, config.pickupMax);
+    }
+
+    updateEntities(deltaMs);
+    updateDifficulty();
+    updateHud();
+    checkMissionProgress();
+
+    if (state.energy <= 0) {
+        finishGame("Sua energia acabou.");
+        return;
+    }
+
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+function clearArena() {
+    state.entities.forEach(entity => entity.el.remove());
+    state.entities = [];
+}
+
+function saveResults() {
+    state.highScore = Math.max(state.highScore, Math.floor(state.score));
+    localStorage.setItem("fitrun_pro_high", String(state.highScore));
+
+    state.ranking.push({ nome: state.playerName, score: Math.floor(state.score) });
+    state.ranking.sort((a, b) => b.score - a.score);
+    state.ranking = state.ranking.slice(0, 5);
+    localStorage.setItem("fitrun_pro_ranking", JSON.stringify(state.ranking));
+}
+
+function finishGame(reason) {
+    if (state.gameOver) return;
+
+    state.gameOver = true;
+    cancelAnimationFrame(animationId);
+    stopBackgroundMusic();
+    saveResults();
+    renderRanking();
+    updateHud();
+
+    gameOverTitleEl.textContent = `Fim da corrida, ${state.playerName}`;
+    gameOverSummaryEl.textContent = `${reason} Pontuação final: ${Math.floor(state.score)}. Missões completas: ${state.missionIndex}.`;
+    gameOverOverlayEl.style.display = "grid";
+    statusChipEl.textContent = "Corrida encerrada";
+}
+
+function resetState(playerName) {
+    const config = getDifficultyConfig();
+    cancelAnimationFrame(animationId);
+    lastFrameTime = 0;
+    clearArena();
+    gameOverOverlayEl.style.display = "none";
+    startBackgroundMusic();
+
+    state.playerName = playerName || "Atleta";
+    state.score = 0;
+    state.energy = 100;
+    state.combo = 0;
+    state.level = 1;
+    state.boost = 0;
+    state.isPaused = false;
+    state.isBoosting = false;
+    state.isResting = false;
+    state.restRemainingMs = 0;
+    state.gameOver = false;
+    state.currentExercise = null;
+    state.exerciseRepsDone = 0;
+    state.exerciseRepsTarget = 0;
+    state.lastExercise = null;
+    state.missionIndex = 0;
+    state.elapsedMs = 0;
+    state.nextObstacleIn = config.startObstacleIn;
+    state.nextPickupIn = config.startPickupIn;
+    state.speed = config.baseSpeed;
+    resetMissionProgress();
+    pickExercise();
+    addLog(`Corrida iniciada por ${state.playerName} no modo ${config.label}.`);
+    updateHud();
+    renderRanking();
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+exerciseBtn.addEventListener("click", registerExercise);
+boostBtn.addEventListener("click", activateBoost);
+pauseBtn.addEventListener("click", togglePause);
+restartBtn.addEventListener("click", () => resetState(state.playerName || "Atleta"));
+connectAiBtn.addEventListener("click", startAiCamera);
+stopAiBtn.addEventListener("click", stopAiCamera);
+startBtn.addEventListener("click", () => {
+    unlockAudio();
+    const name = nameInputEl.value.trim() || "Atleta";
+    state.difficulty = getSelectedDifficulty();
+    startOverlayEl.style.display = "none";
+    resetState(name);
+});
+playAgainBtn.addEventListener("click", () => resetState(state.playerName || "Atleta"));
+soundBtn.addEventListener("click", () => {
+    unlockAudio();
+    toggleSound();
+});
+
+window.addEventListener("keydown", event => {
+    if (event.code === "Space") {
+        event.preventDefault();
+        if (startOverlayEl.style.display !== "none") return;
+        unlockAudio();
+        registerExercise();
+    }
+
+    if (event.key.toLowerCase() === "t") {
+        event.preventDefault();
+        if (startOverlayEl.style.display !== "none") return;
+        unlockAudio();
+        activateBoost();
+    }
+
+    if (event.key.toLowerCase() === "p") {
+        event.preventDefault();
+        togglePause();
+    }
+});
+
+highScoreValueEl.textContent = state.highScore;
+modelUrlInputEl.value = aiState.modelUrl;
+confidenceInputEl.value = String(aiState.confidenceThreshold);
+updateAiStatus("IA desligada");
+updateSoundButton();
+renderMission();
+renderRanking();
+addLog("Pronto para começar.");
+</script>
+</body>
+</html>
